@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171310">
+<title>Ароматы — каталог</title>
+<style>
+:root{--bg:#f6f2ec;--ink:#211b17;--muted:#82766c;--gold:#b58a54;--line:#e7ded3;--dark:#211b17}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
+header{background:linear-gradient(120deg,#171310,#403025);color:#fff;padding:34px 20px 30px;text-align:center}
+.eyebrow{letter-spacing:.24em;text-transform:uppercase;font-size:10px;color:#d8b98f}
+h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(34px,7vw,54px);margin:12px 0 8px}
+header p{margin:0;color:#d8cfc5;font-size:14px}
+.wrap{max-width:1120px;margin:auto;padding:28px 18px 110px}
+.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.visual{height:170px;background:radial-gradient(circle at 50% 35%,#fff 0,#f1e8dc 55%,#e6d8c7 100%);display:flex;align-items:center;justify-content:center;position:relative}
+.visual:before{content:"";position:absolute;width:72px;height:104px;border:1px solid rgba(115,82,48,.35);border-radius:13px 13px 17px 17px;background:linear-gradient(100deg,rgba(255,255,255,.82),rgba(205,174,133,.48),rgba(255,255,255,.65));box-shadow:0 12px 20px #6b503022}
+.visual:after{content:"";position:absolute;width:28px;height:15px;top:24px;border-radius:4px 4px 1px 1px;background:linear-gradient(90deg,#8b704e,#d5bd98,#806747);box-shadow:0 -6px 0 -2px #4c3a2a}
+.monogram{z-index:1;font-family:Georgia,serif;font-size:15px;letter-spacing:.06em;color:#6b5138;text-align:center;max-width:60px;line-height:1.1}
+.info{padding:14px;display:flex;flex-direction:column;flex:1}
+.brand{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.name{font-family:Georgia,serif;font-size:19px;line-height:1.15;margin:6px 0 8px}
+.desc{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 14px;flex:1}
+.buyrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.price{font-weight:700;font-size:18px}
+button{border:0;border-radius:30px;background:var(--dark);color:white;padding:10px 15px;font-size:12px;cursor:pointer}
+button:active{transform:scale(.98)}
+.cartbar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:12px 18px;display:flex;justify-content:center;z-index:5}
+.cartinner{width:min(1084px,100%);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.carttext{font-size:13px;color:var(--muted)}.carttext strong{color:var(--ink)}
+.checkout{background:var(--gold);white-space:nowrap}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}.panel{background:#fff;width:min(600px,100%);border-radius:20px 20px 0 0;padding:22px;max-height:85vh;overflow:auto}
+.panel h2{font-family:Georgia,serif;font-weight:400;margin:0 0 14px}
+.cartitem{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:5px 10px}
+.total{display:flex;justify-content:space-between;font-weight:700;margin:18px 0}
+.actions{display:flex;gap:10px}.actions button{flex:1}
+.secondary{background:#eee;color:#332a23}
+.note{text-align:center;color:var(--muted);font-size:11px;margin:26px 0 0;line-height:1.5}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.visual{height:210px}.info{padding:18px}.name{font-size:21px}}
+@media(min-width:950px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<header><div class="eyebrow">Perfume collection</div><h1>Коллекция ароматов</h1><p>Выбери свой аромат</p></header>
+<main class="wrap">
+ <div class="topline"><span>10 ароматов</span><span>Единая цена · $50</span></div>
+ <section class="grid" id="catalog"></section>
+ <p class="note">Изображения флаконов в этой стартовой версии — стилизованные заглушки.<br>Перед публикацией замените их на фотографии именно ваших товаров.</p>
+</main>
+<div class="cartbar"><div class="cartinner"><div class="carttext"><strong id="cart-count">Корзина пуста</strong><br><span id="cart-total">Добавьте аромат</span></div><button class="checkout" onclick="openCart()">Корзина / Заказать</button></div></div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeCart()"><div class="panel">
+<h2>Ваш заказ</h2><div id="cart-list"></div><div class="total"><span>Итого</span><span id="total-value">$0</span></div>
+<div class="actions"><button class="secondary" onclick="closeCart()">Продолжить</button><button id="send-order-btn" onclick="sendOrder()">Оформить заказ</button></div>
+<p class="note" id="order-status">Заказ будет автоматически отправлен продавцу в Telegram.</p>
+</div></div>
+<script>
+const products = [{"brand": "Tom Ford", "name": "Tobacco Vanille", "desc": "Тёплый табак, ваниль и пряности создают насыщенный, уютный и выразительный аромат.", "monogram": "TF", "price": 50}, {"brand": "Jo Malone", "name": "Blackberry & Bay", "desc": "Сочная ежевика, лавровый лист и зелёные акценты. Свежий, лёгкий и необычный аромат.", "monogram": "JM", "price": 50}, {"brand": "Byredo", "name": "Bal d’Afrique", "desc": "Цитрусы, нероли и тёплые древесные ноты. Солнечный, элегантный и мягко пряный аромат.", "monogram": "BY", "price": 50}, {"brand": "Parfums de Marly", "name": "Delina", "desc": "Роза, личи, ревень и нежная ваниль. Яркий, романтичный цветочный аромат.", "monogram": "PM", "price": 50}, {"brand": "Amouage", "name": "Guidance", "desc": "Груша, ладан, роза и шафран. Глубокий, многогранный и выразительный аромат.", "monogram": "AM", "price": 50}, {"brand": "Chanel", "name": "N°5", "desc": "Легендарная композиция с альдегидами, розой, жасмином и мягкими древесными оттенками.", "monogram": "CH", "price": 50}, {"brand": "Ex Nihilo", "name": "Fleur Narcotique", "desc": "Личи, персик, пион, жасмин и мускус. Воздушный фруктово-цветочный аромат.", "monogram": "EN", "price": 50}, {"brand": "Escentric Molecules", "name": "Molecule 02", "desc": "Минималистичная композиция на основе амброксана: чистая, мягкая, слегка минеральная.", "monogram": "M02", "price": 50}, {"brand": "Escentric Molecules", "name": "Molecule 01", "desc": "Древесный Iso E Super с бархатистым кедровым оттенком и эффектом второй кожи.", "monogram": "M01", "price": 50}, {"brand": "Kilian", "name": "Good Girl Gone Bad", "desc": "Османтус, жасмин и тубероза. Чувственный, сливочный и соблазнительный цветочный аромат.", "monogram": "KG", "price": 50}];
+const cart = {};
+const catalog=document.getElementById('catalog');
+catalog.innerHTML=products.map((p,i)=>`
+<article class="card"><div class="visual"><div class="monogram">${p.monogram}</div></div>
+<div class="info"><div class="brand">${p.brand}</div><div class="name">${p.name}</div><p class="desc">${p.desc}</p>
+<div class="buyrow"><span class="price">$${p.price}</span><button onclick="add(${i})">Добавить</button></div></div></article>`).join('');
+function count(){return Object.values(cart).reduce((a,b)=>a+b,0)}
+function total(){return products.reduce((s,p,i)=>s+(cart[i]||0)*p.price,0)}
+function update(){let n=count();document.getElementById('cart-count').textContent=n?`В корзине: ${n} шт.`:'Корзина пуста';document.getElementById('cart-total').textContent=n?`Сумма: $${total()}`:'Добавьте аромат';}
+function add(i){cart[i]=(cart[i]||0)+1;update()}
+function openCart(){renderCart();document.getElementById('modal').classList.add('open')}
+function closeCart(){document.getElementById('modal').classList.remove('open')}
+function change(i,d){cart[i]=(cart[i]||0)+d;if(cart[i]<=0)delete cart[i];renderCart();update()}
+function renderCart(){let entries=Object.entries(cart);document.getElementById('cart-list').innerHTML=entries.length?entries.map(([i,q])=>`<div class="cartitem"><span>${products[i].brand} ${products[i].name}<br><small>$${products[i].price} × ${q}</small></span><span class="qty"><button onclick="change(${i},-1)">−</button>${q}<button onclick="change(${i},1)">+</button></span></div>`).join(''):'Корзина пока пуста';document.getElementById('total-value').textContent='$'+total()}
+const API_BASE = 'https://parfmarket.onrender.com';
+async function sendOrder(){
+  if(!count()){alert('Сначала добавьте товар в корзину');return}
+  const btn=document.getElementById('send-order-btn');
+  const status=document.getElementById('order-status');
+  const tg=window.Telegram&&Telegram.WebApp;
+  if(!tg||!tg.initData){
+    status.textContent='Откройте магазин через Telegram, чтобы оформить заказ.';
+    return;
+  }
+  btn.disabled=true; btn.textContent='Отправляем…';
+  status.textContent='Передаём заказ продавцу…';
+  try{
+    const items=Object.entries(cart).map(([i,q])=>({productId:Number(i),quantity:q}));
+    const response=await fetch(API_BASE+'/api/order',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({initData:tg.initData,items})
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(result.error||'Не удалось отправить заказ');
+    status.textContent='Заказ отправлен! Продавец получил его в Telegram.';
+    Object.keys(cart).forEach(k=>delete cart[k]); update(); renderCart();
+    setTimeout(closeCart,1400);
+  }catch(err){
+    status.textContent='Не удалось отправить заказ: '+err.message+'. Попробуйте ещё раз.';
+  }finally{
+    btn.disabled=false; btn.textContent='Оформить заказ';
+  }
+}
+if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
+</script>
+</body></html>
